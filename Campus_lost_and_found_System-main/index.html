@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Campus Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    /* Dashboard Specific Styles */
+    .dashboard-header {
+      margin: 3rem 0;
+      text-align: center;
+    }
+    
+    .dashboard-header h1 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+    }
+
+    .stat-card:nth-child(1) .stat-icon { background: rgba(239, 68, 68, 0.1); color: var(--lost-color); }
+    .stat-card:nth-child(2) .stat-icon { background: rgba(16, 185, 129, 0.1); color: var(--found-color); }
+    .stat-card:nth-child(3) .stat-icon { background: rgba(100, 116, 139, 0.1); color: var(--text-muted); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .action-card {
+      text-align: center;
+      padding: 2.5rem 2rem;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .action-card:hover {
+      border-color: var(--primary-color);
+    }
+
+    .action-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .action-card.report-lost .action-icon { color: var(--lost-color); }
+    .action-card.report-found .action-icon { color: var(--found-color); }
+    .action-card.view-items .action-icon { color: var(--primary-color); }
+    
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="index.html">
+          <i class="ph-fill ph-radar"></i> Locate
+        </a>
+      </div>
+      
+      <button class="hamburger" id="hamburger-btn">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <div class="nav-links">
+          <a href="index.html">Dashboard</a>
+          <a href="report.html">Report Item</a>
+          <a href="view.html">View Items</a>
+        </div>
+        <div class="nav-user">
+          <button id="theme-toggle" class="theme-toggle"></button>
+          <span class="user-email user-email-display"></span>
+          <button id="logout-btn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="dashboard-header">
+      <h1>Welcome back!</h1>
+      <p class="text-muted">Manage campus lost & found easily. Logged in as <strong class="user-email-display"></strong></p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <div class="stat-icon"><i class="ph ph-magnifying-glass"></i></div>
+        <div>
+          <div class="stat-value" id="stat-lost">0</div>
+          <div class="stat-label">Lost Items</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon"><i class="ph ph-hand-heart"></i></div>
+        <div>
+          <div class="stat-value" id="stat-found">0</div>
+          <div class="stat-label">Found Items</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon"><i class="ph ph-check-circle"></i></div>
+        <div>
+          <div class="stat-value" id="stat-resolved">0</div>
+          <div class="stat-label">Resolved Cases</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h2 class="mb-2">Quick Actions</h2>
+    <div class="quick-actions mb-3">
+      <a href="report.html?type=lost" class="card action-card report-lost">
+        <i class="ph ph-warning-circle action-icon"></i>
+        <h3>Report Lost Item</h3>
+        <p class="text-muted mt-1">Lost something? Post it here so others can help you find it.</p>
+      </a>
+      
+      <a href="report.html?type=found" class="card action-card report-found">
+        <i class="ph ph-hand-heart action-icon"></i>
+        <h3>Report Found Item</h3>
+        <p class="text-muted mt-1">Found something? Help return it to its rightful owner.</p>
+      </a>
+
+      <a href="view.html" class="card action-card view-items">
+        <i class="ph-fill ph-squares-four action-icon"></i>
+        <h3>Browse Gallery</h3>
+        <p class="text-muted mt-1">Search through all reported lost and found items on campus.</p>
+      </a>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Logic specific to Dashboard
+      const stats = window.StorageService.getStats();
+      
+      // Animate Counters (simple)
+      document.getElementById('stat-lost').textContent = stats.totalLost;
+      document.getElementById('stat-found').textContent = stats.totalFound;
+      document.getElementById('stat-resolved').textContent = stats.resolved;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery - Campus Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .gallery-header {
+      margin: 2rem 0;
+    }
+
+    .gallery-controls {
+      background-color: var(--surface-color);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-box input {
+      padding-left: 2.5rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    .no-results i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Modal Details Layout */
+    .details-img {
+      width: 100%;
+      height: 250px;
+      object-fit: contain;
+      background-color: var(--bg-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-item {
+      background-color: var(--bg-color);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+    }
+
+    .detail-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .detail-value {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="index.html">
+          <i class="ph-fill ph-radar"></i> Locate
+        </a>
+      </div>
+      <button class="hamburger" id="hamburger-btn">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <div class="nav-links">
+          <a href="index.html">Dashboard</a>
+          <a href="report.html">Report Item</a>
+          <a href="view.html" class="active">View Items</a>
+        </div>
+        <div class="nav-user">
+          <button id="theme-toggle" class="theme-toggle"></button>
+          <span class="user-email user-email-display"></span>
+          <button id="logout-btn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="gallery-header flex justify-between items-center">
+      <div>
+        <h1>Items Gallery</h1>
+        <p class="text-muted">Search through reported lost and found items on campus.</p>
+      </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="gallery-controls">
+      <div class="search-box">
+        <i class="ph ph-magnifying-glass"></i>
+        <input type="text" id="search-input" class="form-control" placeholder="Search by title, location or description...">
+      </div>
+
+      <div class="filter-group">
+        <select id="filter-type" class="form-control" style="width: auto;">
+          <option value="all">All Types</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+        </select>
+
+        <select id="filter-category" class="form-control" style="width: auto;">
+          <option value="all">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Documents">ID / Documents</option>
+          <option value="Keys">Keys</option>
+          <option value="Clothing">Clothing / Accessories</option>
+          <option value="Wallet">Wallet / Purse</option>
+          <option value="Stationery">Stationery</option>
+          <option value="Other">Other</option>
+        </select>
+        
+        <select id="filter-status" class="form-control" style="width: auto;">
+          <option value="all">All Status</option>
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+        </select>
+
+        <select id="sort-order" class="form-control" style="width: auto;">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Items Grid -->
+    <div id="items-grid" class="items-grid">
+      <!-- Items dynamically injected here -->
+    </div>
+  </main>
+
+  <!-- Details Modal -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    
+    <!-- Item Details Modal -->
+    <div class="modal" id="modal-details" style="display: none;">
+      <div class="modal-header">
+        <h2 id="modal-title">Item Title</h2>
+        <button class="modal-close"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-img" src="" alt="Item Image" class="details-img">
+        <div class="mb-2">
+          <span id="modal-badge"></span>
+          <span class="text-muted ml-2" id="modal-date" style="font-size: 0.9rem;"></span>
+        </div>
+        
+        <p id="modal-desc" class="mb-3 text-muted"></p>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-label">Category</div>
+            <div class="detail-value" id="modal-category">Electronics</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Location</div>
+            <div class="detail-value" id="modal-location">Canteen</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Posted By</div>
+            <div class="detail-value" id="modal-poster">user@vishnu.edu.in</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Status</div>
+            <div class="detail-value" id="modal-status" style="text-transform: capitalize;">Open</div>
+          </div>
+        </div>
+
+        <div class="modal-actions" id="modal-owner-actions" style="display: none;">
+          <button class="btn btn-primary" id="btn-resolve" style="flex: 1;">Mark as Resolved</button>
+          <button class="btn btn-danger" id="btn-delete" style="flex: 1;"><i class="ph ph-trash"></i> Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal" id="modal-contact" style="display: none; max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: flex-end; border-bottom: none;">
+        <button class="modal-close"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="modal-body" style="padding-top: 0;">
+        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;"><i class="ph-fill ph-user-circle"></i></div>
+        <h2 style="margin-bottom: 0.5rem;">Contact Information</h2>
+        <p class="text-muted mb-3" style="font-size: 0.9rem;">Reach out regarding this item.</p>
+        
+        <div style="background-color: var(--bg-color); padding: 1rem; border-radius: var(--radius-md); font-size: 1.2rem; font-weight: 500; letter-spacing: 0.5px; border: 1px dashed var(--primary-color); margin-bottom: 1.5rem;">
+          <i class="ph ph-phone"></i> <span id="contact-info-display"></span>
+        </div>
+        
+        <button class="btn btn-primary" style="width: 100%;" onclick="window.UI.closeModal()">Close</button>
+      </div>
+    </div>
+
+  </div> <!-- End Modal Backdrop -->
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

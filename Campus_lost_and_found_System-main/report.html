@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Item - Campus Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .form-container {
+      max-width: 800px;
+      margin: 3rem auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .type-selector {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .type-btn {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .type-btn.active.lost {
+      border-color: var(--lost-color);
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--lost-color);
+    }
+
+    .type-btn.active.found {
+      border-color: var(--found-color);
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--found-color);
+    }
+
+    .image-preview-area {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      text-align: center;
+      position: relative;
+      background-color: var(--bg-color);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .image-preview-area:hover {
+      border-color: var(--primary-color);
+    }
+
+    .image-preview-area img {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: var(--radius-md);
+      display: none;
+      margin: 0 auto;
+    }
+
+    .image-preview-content {
+      color: var(--text-muted);
+    }
+
+    .image-preview-content i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    .error-msg {
+      color: var(--danger-color);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    .form-control.invalid {
+      border-color: var(--danger-color);
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="index.html">
+          <i class="ph-fill ph-radar"></i> Locate
+        </a>
+      </div>
+      <button class="hamburger" id="hamburger-btn">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <div class="nav-links">
+          <a href="index.html">Dashboard</a>
+          <a href="report.html" class="active">Report Item</a>
+          <a href="view.html">View Items</a>
+        </div>
+        <div class="nav-user">
+          <button id="theme-toggle" class="theme-toggle"></button>
+          <span class="user-email user-email-display"></span>
+          <button id="logout-btn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="form-container">
+      <div class="mb-3 text-center">
+        <h1>Report an Item</h1>
+        <p class="text-muted">Provide details about the item you lost or found.</p>
+      </div>
+
+      <div class="card">
+        <form id="report-form">
+          <!-- Type Toggle -->
+          <div class="type-selector">
+            <button type="button" class="type-btn lost active" data-type="lost">
+              <i class="ph ph-warning-circle"></i> I Lost Something
+            </button>
+            <button type="button" class="type-btn found" data-type="found">
+              <i class="ph ph-hand-heart"></i> I Found Something
+            </button>
+          </div>
+          <input type="hidden" id="item-type" value="lost">
+
+          <div class="form-grid">
+            <!-- Title -->
+            <div class="form-group full-width">
+              <label class="form-label" for="title">Item Title <span class="text-danger">*</span></label>
+              <input type="text" id="title" class="form-control" placeholder="e.g. Blue Dell Laptop, Car Keys" required maxlength="100">
+              <div class="error-msg">Please enter a title.</div>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label" for="category">Category <span class="text-danger">*</span></label>
+              <select id="category" class="form-control" required>
+                <option value="" disabled selected>Select a category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Documents">ID / Documents</option>
+                <option value="Keys">Keys</option>
+                <option value="Clothing">Clothing / Accessories</option>
+                <option value="Wallet">Wallet / Purse</option>
+                <option value="Stationery">Stationery</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="error-msg">Please select a category.</div>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+              <label class="form-label" for="date">Date Lost/Found <span class="text-danger">*</span></label>
+              <input type="date" id="date" class="form-control" required>
+              <div class="error-msg">Please select a date.</div>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group full-width">
+              <label class="form-label" for="location">Location <span class="text-danger">*</span></label>
+              <input type="text" id="location" class="form-control" placeholder="e.g. Library 2nd Floor, Main Canteen" required maxlength="150">
+              <div class="error-msg">Please specify the location.</div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group full-width">
+              <label class="form-label" for="description">Detailed Description</label>
+              <textarea id="description" class="form-control" placeholder="Provide identifying marks, colors, brand, contents, etc." rows="4"></textarea>
+            </div>
+
+             <!-- Contact -->
+             <div class="form-group full-width">
+              <label class="form-label" for="contact">Contact Information <span class="text-danger">*</span></label>
+              <input type="text" id="contact" class="form-control" placeholder="Phone number or preferred contact method" required>
+              <div class="error-msg">Please provide contact info.</div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group full-width">
+              <label class="form-label">Upload Image (Max 1MB)</label>
+              <div class="image-preview-area" id="image-drop-area" onclick="document.getElementById('file-input').click()">
+                <div class="image-preview-content" id="image-preview-placeholder">
+                  <i class="ph ph-image"></i>
+                  <p>Click or drag image here</p>
+                  <span style="font-size: 0.8rem;">Supports JPG, PNG</span>
+                </div>
+                <img id="image-preview" src="" alt="Preview">
+              </div>
+              <input type="file" id="file-input" accept="image/jpeg, image/png, image/webp">
+              <input type="hidden" id="base64-image" value="">
+            </div>
+
+            <div class="form-group full-width" style="margin-top: 1rem;">
+              <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                Submit Report
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Backdrop for global modals included dynamically by JS but good practice to have placeholder -->
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

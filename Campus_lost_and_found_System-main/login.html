@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Campus Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Include Phosphor Icons for modern vector icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      /* Add an aesthetic background element */
+      background-image: radial-gradient(circle at top right, rgba(79, 70, 229, 0.1), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(79, 70, 229, 0.05), transparent 40%);
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-header i {
+      font-size: 3rem;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    .login-header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .login-card {
+      padding: 2.5rem 2rem;
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.875rem;
+    }
+
+    #login-error {
+      color: var(--danger-color);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    #login-error.visible {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <div class="login-header">
+      <i class="ph-fill ph-radar"></i>
+      <h1>Campus Locate</h1>
+      <p>Sign in to manage lost and found items on campus.</p>
+    </div>
+
+    <div class="card login-card">
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Campus Email</label>
+          <input type="email" id="email" class="form-control" placeholder="student@vishnu.edu.in" required>
+          <div id="login-error"><i class="ph ph-warning-circle"></i> <span></span></div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary login-btn">
+          Sign In <i class="ph ph-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Theme init logic (independent of main UI module for login page)
+    const savedTheme = window.StorageService.getTheme();
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // Auth Init
+    window.AuthService.init();
+
+    const loginForm = document.getElementById('login-form');
+    const emailInput = document.getElementById('email');
+    const errorDiv = document.getElementById('login-error');
+    const errorSpan = errorDiv.querySelector('span');
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const email = emailInput.value.trim();
+      const result = window.AuthService.login(email);
+      
+      if (result && result.isValid === false) {
+        errorSpan.textContent = result.message;
+        errorDiv.classList.add('visible');
+        emailInput.style.borderColor = 'var(--danger-color)';
+      }
+    });
+
+    emailInput.addEventListener('input', () => {
+      errorDiv.classList.remove('visible');
+      emailInput.style.borderColor = 'var(--border-color)';
+    });
+  </script>
+</body>
+</html>
